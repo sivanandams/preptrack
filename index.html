@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrepTrack — Daily Study Tracker</title>
+<style>
+:root{--bg:#141414;--panel:#1f1f1f;--panel2:#2a2a2a;--line:#333;--text:#f2f2f2;--mute:#9a9a9a;--red:#e50914;--green:#46d369}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:16px 4vw;position:sticky;top:0;z-index:5;background:linear-gradient(#000c,#0000)}
+.brand{font-weight:900;font-size:26px;letter-spacing:1px;color:var(--red);text-transform:uppercase}
+.spacer{flex:1}
+button,.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:7px 12px;font:inherit;cursor:pointer}
+button:hover{background:#3a3a3a}
+button.primary{background:var(--red);border-color:var(--red);font-weight:700}
+input[type=time],input[type=number],input[type=text]{background:#111;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:inherit}
+main{padding:0 4vw 60px}
+.hero{border-radius:10px;padding:34px;background:linear-gradient(100deg,#000 0%,#2b0507 55%,#5c0a0f 100%);margin-bottom:28px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.hero h1{margin:6px 0 4px;font-size:clamp(26px,4vw,44px);font-weight:900;line-height:1.05}
+.tag{color:var(--red);font-weight:700;letter-spacing:2px;font-size:12px;text-transform:uppercase}
+.hero p{color:#ccc;margin:0 0 14px}
+.bar{height:6px;background:#444;border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--red);transition:width .3s}
+.ring{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900}
+.ring span{width:104px;height:104px;border-radius:50%;background:#1a0405;display:grid;place-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
+.stat{background:var(--panel);border-radius:8px;padding:16px}
+.stat b{display:block;font-size:28px;font-weight:900}
+.stat small{color:var(--mute);text-transform:uppercase;letter-spacing:1px;font-size:11px}
+h2{font-size:19px;margin:30px 0 12px}
+.daynav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.daynav h2{margin:0}
+.slot{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:center;background:var(--panel);border-left:4px solid var(--c,#555);border-radius:6px;padding:12px 14px;margin-bottom:8px}
+.slot.break{background:none;border-left-color:transparent;color:var(--mute);padding:2px 14px;font-size:13px}
+.slot.now{outline:2px solid var(--red)}
+.slot.done{opacity:.62}
+.slot.done .name{text-decoration:line-through}
+.time{font-variant-numeric:tabular-nums;color:#ccc;font-size:13px}
+.name{font-weight:700}
+.sub{color:var(--mute);font-size:12px}
+.ctl{display:flex;gap:8px;align-items:center}
+.ctl input[type=number]{width:64px}
+.note{width:100%;margin-top:6px}
+.chk{width:26px;height:26px;accent-color:var(--red);cursor:pointer}
+.row{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px}
+.card{flex:0 0 210px;background:var(--panel);border-radius:8px;padding:16px;border-top:4px solid var(--c);transition:transform .15s}
+.card:hover{transform:scale(1.04)}
+.card b{display:block;font-size:22px;margin:8px 0 2px}
+.card .bar>i{background:var(--c)}
+.heat{overflow-x:auto;background:var(--panel);border-radius:8px;padding:16px}
+.heat table{border-collapse:separate;border-spacing:4px;font-size:12px}
+.heat th{color:var(--mute);font-weight:400;text-align:left;white-space:nowrap;padding-right:10px}
+.heat td{width:22px;height:22px;border-radius:4px;background:#2c2c2c}
+.heat td.h{color:var(--mute);background:none;text-align:center;font-size:10px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);background:#fff;color:#111;font-weight:700;padding:14px 22px;border-radius:8px;border-left:6px solid var(--red);box-shadow:0 8px 30px #000a;transition:transform .35s;z-index:20;max-width:90vw}
+#toast.show{transform:translate(-50%,0)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;max-width:560px;width:92vw;padding:22px}
+dialog::backdrop{background:#000b}
+dialog h3{margin:0 0 8px}
+dialog textarea{width:100%;height:150px;background:#111;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:8px;font:12px/1.4 monospace;margin:8px 0}
+dialog ol{padding-left:18px}
+dialog .ctl{flex-wrap:wrap}
+.deck{margin-top:6px;font-size:13px}
+.deck summary{cursor:pointer;color:#ddd}
+.deck ul{margin:6px 0;padding-left:18px;color:#ccc}
+.heat td.h{line-height:1.2}
+body.locked header,body.locked main{display:none}
+#gate{display:none;position:fixed;inset:0;z-index:30;place-items:center;padding:24px;background:linear-gradient(120deg,#000 0%,#141414 35%,#2b0507 70%,#5c0a0f 100%)}
+body.locked #gate{display:grid}
+.gatebox{width:min(440px,100%);background:#000c;border:1px solid var(--line);border-top:4px solid var(--red);border-radius:10px;padding:40px 36px;text-align:left}
+.gatebox .brand{font-size:30px}
+.gatebox h1{font-size:30px;font-weight:900;line-height:1.1;margin:18px 0 10px}
+.gatebox p{color:#ccc;margin:0 0 22px;min-height:1.4em}
+.gatebox button{width:100%;padding:13px;font-size:16px}
+footer{color:var(--mute);font-size:12px;margin-top:30px}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.slot{grid-template-columns:1fr auto}.time{grid-column:1/-1}}
+</style>
+</head>
+<body class="locked">
+<header>
+  <div class="brand">PrepTrack</div>
+  <div class="spacer"></div>
+  <span class="sub" id="who"></span>
+  <button id="signOut">Sign out</button>
+  <button id="exp">Export</button>
+  <button id="impBtn">Import</button>
+  <input type="file" id="imp" accept="application/json" hidden>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <div class="tag" id="heroTag">Up next</div>
+      <h1 id="heroTitle"></h1>
+      <p id="heroSub"></p>
+      <div class="bar" style="max-width:520px"><i id="heroBar"></i></div>
+    </div>
+    <div class="ring" id="ring"><span id="ringTxt"></span></div>
+  </section>
+
+  <section class="stats" id="stats"></section>
+
+  <div class="daynav">
+    <button id="prev">&#9664;</button>
+    <h2 id="dayTitle"></h2>
+    <button id="next">&#9654;</button>
+    <button id="today">Today</button>
+  </div>
+  <section id="schedule" style="margin-top:12px"></section>
+
+  <h2>Your topics — all time</h2>
+  <section class="row" id="cards"></section>
+
+  <h2>Last 14 days</h2>
+  <section class="heat" id="heat"></section>
+
+  <footer>Your history is saved to your Firebase project under your Google account. Export gives you a backup file. Weekdays are for learning, with a short recall session each evening; weekends are for recall and spaced review. A day counts toward your streak when at least half the planned minutes are done.</footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="gate">
+  <div class="gatebox">
+    <div class="brand">PrepTrack</div>
+    <h1>Your daily prep, tracked.</h1>
+    <p id="gateMsg">Loading…</p>
+    <button class="primary" id="gateBtn" hidden>Sign in with Google</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const TOPICS=[
+ {id:'websec',name:'Web Security Learning',sub:'PortSwigger Academy / Rana Khalil',mins:60,c:'#e50914'},
+ {id:'python',name:'Python Learning',sub:'',mins:60,c:'#f5c518'},
+ {id:'k6',name:'k6 Scripting / JavaScript',sub:'',mins:60,c:'#7d64ff'},
+ {id:'gcyber',name:'Google Cybersecurity',sub:'Certificate course',mins:60,c:'#4285f4'},
+ {id:'tm',name:'Test Manager Prep',sub:'',mins:60,c:'#46d369'},
+ {id:'ai',name:'AI Deployment Lead Prep',sub:'',mins:60,c:'#ff8a00'},
+ {id:'mock',name:'Mock Interview',sub:'Huru',mins:30,c:'#ff4fa3'},
+ {id:'hbs',name:'Future Proof with AI',sub:'HBS AI Institute',mins:60,c:'#c2185b'},
+ {id:'jobs',name:'Apply for Jobs',sub:'',mins:60,c:'#00c2c7'},
+ {id:'review',name:'Daily Recall',sub:'Flashcards, then recall yesterday and three days ago from memory',mins:20,c:'#bdbdbd',recall:{days:[1,3]}},
+ {id:'sat1',wk:1,name:'Weekly Recall: Web Security + Google Cybersecurity',sub:'Blank-page recall, then redo one lab without the solution',mins:60,c:'#e50914',recall:{weeks:[1],ids:['websec','gcyber']}},
+ {id:'sat2',wk:1,name:'Weekly Recall: Python + k6 / JavaScript',sub:'Rewrite one script from memory, then compare',mins:60,c:'#f5c518',recall:{weeks:[1],ids:['python','k6']}},
+ {id:'sat3',wk:1,name:'Weekly Recall: Test Manager + AI Deployment Lead',sub:'Explain each idea aloud as if teaching it',mins:60,c:'#46d369',recall:{weeks:[1],ids:['tm','ai','mock']}},
+ {id:'sat4',wk:1,name:'Weekly Recall: Future Proof with AI',sub:'Five takeaways from memory; make flashcards for the gaps',mins:45,c:'#c2185b',recall:{weeks:[1],ids:['hbs']}},
+ {id:'sun1',wk:1,name:'Spaced Review: two and four weeks back',sub:'Recall older material before it fades',mins:60,c:'#7d64ff',recall:{weeks:[2,4]}},
+ {id:'sun2',wk:1,name:'Mixed Practice',sub:'One security lab, one Python problem, one k6 script — cold, no notes',mins:60,c:'#4285f4'},
+ {id:'sun3',wk:1,name:'Weak-Spot Mock Interview',sub:'Huru, on the topics that felt shakiest this week',mins:30,c:'#ff4fa3'},
+ {id:'sun4',wk:1,name:'Weekly Review + Plan',sub:'What stuck, what did not, what changes next week',mins:30,c:'#00c2c7'}
+];
+const T=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const DAILY=TOPICS.filter(t=>!t.wk),WKND=TOPICS.filter(t=>t.wk),LEARN=DAILY.filter(t=>!t.recall).map(t=>t.id);
+// [from, to, topic id or label] in minutes from midnight
+const PLANS={
+ wd:[[360,420,'websec'],[420,435,'Break'],[435,495,'python'],[495,510,'Break'],[510,630,'Unavailable'],[630,690,'k6'],[690,720,'Unavailable'],[720,780,'gcyber'],[780,840,'Lunch'],[840,900,'tm'],[900,915,'Break'],[915,975,'ai'],[975,990,'Break'],[990,1020,'Unavailable'],[1020,1050,'mock'],[1050,1065,'Break'],[1065,1125,'hbs'],[1125,1170,'Dinner'],[1170,1230,'jobs'],[1230,1260,'Break'],[1260,1280,'review']],
+ sat:[[360,420,'sat1'],[420,435,'Break'],[435,495,'sat2'],[495,510,'Break'],[510,630,'Unavailable'],[630,690,'sat3'],[690,720,'Unavailable'],[720,765,'sat4']],
+ sun:[[360,420,'sun1'],[420,435,'Break'],[435,495,'sun2'],[495,510,'Break'],[510,630,'Unavailable'],[630,660,'sun3'],[660,690,'Break'],[690,720,'Unavailable'],[720,750,'sun4']]
+};
+const KEY='preptrack.v1';
+let state={days:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days)state=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const kdate=k=>new Date(k+'T00:00');
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=String(m%60).padStart(2,'0');return (h%12||12)+':'+mm+(h<12?' AM':' PM')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let view=new Date();
+
+function slots(d){const g=d.getDay();return PLANS[g===6?'sat':g===0?'sun':'wd'].map(p=>({from:p[0],to:p[1],id:T[p[2]]?p[2]:null,label:T[p[2]]?null:p[2]}))}
+const planned=d=>slots(d).reduce((s,x)=>s+(x.id?T[x.id].mins:0),0);
+const entry=(k,id)=>(state.days[k]&&state.days[k][id])||{};
+const doneMins=k=>TOPICS.reduce((s,t)=>{const e=entry(k,t.id);return s+(e.done?(e.mins??t.mins):0)},0);
+const good=d=>doneMins(dkey(d))>=planned(d)/2;
+function streak(){
+  let d=new Date(),n=0;
+  if(!good(d))d=addDays(d,-1);
+  while(good(d)){n++;d=addDays(d,-1)}
+  return n;
+}
+function setEntry(k,id,patch){
+  state.days[k]=state.days[k]||{};
+  state.days[k][id]=Object.assign({},state.days[k][id],patch);
+  save();render();pushDay(k);
+}
+// notes a recall session should bring back
+function recallNotes(t,d){
+  const r=t.recall,dates=[];
+  if(r.days)r.days.forEach(n=>{let x=new Date(d),c=0;while(c<n){x=addDays(x,-1);if(x.getDay()%6)c++}dates.push(x)});
+  if(r.weeks){const mon=addDays(d,-((d.getDay()+6)%7));r.weeks.forEach(w=>{for(let i=0;i<5;i++)dates.push(addDays(mon,i-7*(w-1)))})}
+  const out=[];
+  dates.forEach(x=>(r.ids||LEARN).forEach(id=>{const n=entry(dkey(x),id).note;if(n)out.push('<li><b>'+x.toDateString().slice(0,10)+' · '+T[id].name+'</b> — '+esc(n)+'</li>')}));
+  return out;
+}
+
+function render(){
+  const now=new Date(),k=dkey(view),tk=dkey(now),isToday=k===tk,sl=slots(view),tsl=slots(now);
+  const nowM=now.getHours()*60+now.getMinutes(),P=planned(now);
+  document.getElementById('dayTitle').textContent=isToday?'Today — '+view.toDateString():view.toDateString();
+
+  // hero (always about today)
+  const todayDone=doneMins(tk),pct=Math.min(100,Math.round(todayDone/P*100));
+  const ses=tsl.filter(s=>s.id),todo=ses.filter(s=>!entry(tk,s.id).done);
+  const dur=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min';
+  const cur=todo.find(s=>nowM>=s.from&&nowM<s.to),nxt=cur||todo.find(s=>s.from>nowM);
+  const missed=todo.filter(s=>s.to<=nowM).length,tom=slots(addDays(now,1)).find(s=>s.id);
+  let tag,title,sub;
+  if(nxt){tag=cur?'Now playing':'Up next';title=T[nxt.id].name;
+    sub=fmt(nxt.from)+' – '+fmt(nxt.to)+' · '+(cur?dur(nxt.to-nowM)+' left':'starts in '+dur(nxt.from-nowM))+(T[nxt.id].sub?' · '+T[nxt.id].sub:'');}
+  else if(!todo.length){tag='Day complete';title='All sessions done';sub='Nice work. Next: '+T[tom.id].name+' tomorrow at '+fmt(tom.from)+'.';}
+  else{tag='Up next';title=T[tom.id].name;sub='Tomorrow at '+fmt(tom.from);}
+  if(missed)sub+=' · '+missed+' earlier session'+(missed>1?'s':'')+' still open';
+  document.getElementById('heroTag').textContent=tag;
+  document.getElementById('heroTitle').textContent=title;
+  document.getElementById('heroSub').textContent=sub;
+  document.getElementById('heroBar').style.width=pct+'%';
+  document.getElementById('ring').style.background='conic-gradient(var(--red) '+pct*3.6+'deg,#444 0)';
+  document.getElementById('ringTxt').textContent=pct+'%';
+
+  // stats
+  const keys=Object.keys(state.days),last7=[...Array(7)].map((_,i)=>addDays(now,-i));
+  const total=keys.reduce((s,d)=>s+doneMins(d),0);
+  const active=keys.filter(d=>doneMins(d)>0).length;
+  const wk=last7.reduce((s,d)=>s+doneMins(dkey(d)),0),wkP=last7.reduce((s,d)=>s+planned(d),0);
+  const apps=keys.reduce((s,d)=>s+(+entry(d,'jobs').count||0),0);
+  document.getElementById('stats').innerHTML=[
+    [streak()+' days','Current streak'],
+    [(todayDone/60).toFixed(1)+' / '+(P/60).toFixed(1)+' h','Today'],
+    [(wk/60).toFixed(1)+' h','Last 7 days'],
+    [Math.round(wk/wkP*100)+'%','7-day completion'],
+    [(total/60).toFixed(1)+' h','Total logged'],
+    [active,'Active days'],
+    [apps,'Jobs applied']
+  ].map(s=>'<div class="stat"><b>'+s[0]+'</b><small>'+s[1]+'</small></div>').join('');
+
+  // schedule
+  document.getElementById('schedule').innerHTML=sl.map(s=>{
+    const tm='<div class="time">'+fmt(s.from)+' – '+fmt(s.to)+'</div>';
+    if(!s.id)return '<div class="slot break">'+tm+'<div>'+s.label+'</div><div></div></div>';
+    const t=T[s.id],e=entry(k,s.id),cur=isToday&&nowM>=s.from&&nowM<s.to;
+    let deck='';
+    if(t.recall){const n=recallNotes(t,view);
+      deck='<details class="deck"><summary>Recall from memory first, then reveal your notes ('+n.length+')</summary>'+(n.length?'<ul>'+n.join('')+'</ul>':'<p class="sub">No notes logged for this period yet. Notes you write on weekday sessions show up here.</p>')+'</details>';}
+    return '<div class="slot'+(e.done?' done':'')+(cur?' now':'')+'" style="--c:'+t.c+'">'+tm+
+      '<div><div class="name">'+t.name+'</div>'+(t.sub?'<div class="sub">'+t.sub+'</div>':'')+deck+
+      '<input class="note" type="text" placeholder="'+(t.recall?'What did you struggle to recall?':'What did you cover? Write it so you can quiz yourself later')+'" data-id="'+s.id+'" data-f="note" value="'+esc(e.note||'')+'"></div>'+
+      '<div class="ctl">'+
+      (s.id==='jobs'?'<input type="number" min="0" title="Applications sent" placeholder="apps" data-id="jobs" data-f="count" value="'+(e.count??'')+'">':'')+
+      '<input type="number" min="0" max="600" title="Minutes spent" data-id="'+s.id+'" data-f="mins" value="'+(e.mins??t.mins)+'"><span class="sub">min</span>'+
+      '<input class="chk" type="checkbox" data-id="'+s.id+'" data-f="done"'+(e.done?' checked':'')+'></div></div>';
+  }).join('');
+
+  // topic cards: weekday topics, then weekend recall as one card
+  const card=(name,c,ids,den)=>{
+    let mins=0,sess=0,w=0;
+    keys.forEach(d=>ids.forEach(id=>{const e=entry(d,id);if(e.done){mins+=e.mins??T[id].mins;sess++}}));
+    last7.forEach(d=>ids.forEach(id=>{if(entry(dkey(d),id).done)w++}));
+    return '<div class="card" style="--c:'+c+'"><div class="name">'+name+'</div><b>'+(mins/60).toFixed(1)+' h</b>'+
+      '<div class="sub">'+sess+' sessions · '+w+'/'+den+' this week</div><div class="bar" style="margin-top:10px"><i style="width:'+Math.min(100,Math.round(w/den*100))+'%"></i></div></div>';
+  };
+  document.getElementById('cards').innerHTML=DAILY.map(t=>card(t.name,t.c,[t.id],5)).join('')+card('Weekend Recall + Review','#ffffff',WKND.map(t=>t.id),WKND.length);
+
+  // heatmap
+  const days=[];for(let i=13;i>=0;i--)days.push(addDays(now,-i));
+  const head='<tr><th></th>'+days.map(d=>'<td class="h">'+'SMTWTFS'[d.getDay()]+'<br>'+d.getDate()+'</td>').join('')+'</tr>';
+  document.getElementById('heat').innerHTML='<table>'+head+
+    DAILY.map(t=>'<tr><th>'+t.name+'</th>'+days.map(d=>'<td title="'+d.toDateString()+'"'+(entry(dkey(d),t.id).done?' style="background:'+t.c+'"':d.getDay()%6?'':' style="background:#1c1c1c"')+'></td>').join('')+'</tr>').join('')+
+    '<tr><th>Weekend Recall + Review</th>'+days.map(d=>{
+      if(d.getDay()%6)return '<td style="background:#1c1c1c"></td>';
+      const ids=slots(d).filter(s=>s.id),n=ids.filter(s=>entry(dkey(d),s.id).done).length;
+      return '<td title="'+d.toDateString()+': '+n+'/'+ids.length+'"'+(n?' style="background:rgba(255,255,255,'+(0.25+0.75*n/ids.length)+')"':'')+'></td>'}).join('')+'</tr></table>';
+}
+
+document.getElementById('schedule').addEventListener('change',e=>{
+  const el=e.target,id=el.dataset.id,f=el.dataset.f;if(!id)return;
+  const v=f==='done'?el.checked:f==='note'?el.value:(el.value===''?undefined:Math.max(0,+el.value));
+  setEntry(dkey(view),id,{[f]:v});
+  if(f==='done'&&v)celebrate(id);
+});
+document.getElementById('prev').onclick=()=>{view=addDays(view,-1);render()};
+document.getElementById('next').onclick=()=>{view=addDays(view,1);render()};
+document.getElementById('today').onclick=()=>{view=new Date();render()};
+document.getElementById('exp').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+  a.download='preptrack-backup-'+dkey(new Date())+'.json';a.click();
+};
+document.getElementById('impBtn').onclick=()=>document.getElementById('imp').click();
+document.getElementById('imp').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{try{const s=JSON.parse(t);if(s&&s.days){state={days:s.days,uid:fb&&fb.user?fb.user.uid:undefined};save();render();Object.keys(state.days).forEach(pushDay)}}catch(err){}});
+};
+
+// ---- toast ----
+const CHEERS=['Nailed it!','One more down.','Solid work.','Momentum is building.','Another episode finished.','That is how it is done.','Great focus.'];
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3500)}
+function celebrate(id){
+  const k=dkey(view),left=slots(view).filter(x=>x.id&&!entry(k,x.id).done).length;
+  toast(left?'🎉 '+CHEERS[Math.random()*CHEERS.length|0]+' '+T[id].name+' done — '+left+' to go.':'🏆 Every session for the day complete. Brilliant!');
+}
+
+// ---- Firebase: config comes from Netlify environment variables (build.js writes config.js) ----
+const CFG=window.PREPTRACK_CONFIG||null,FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+let fb=null,gateNote='';
+const $=id=>document.getElementById(id);
+function gate(msg,btn){$('gateMsg').textContent=msg;$('gateBtn').hidden=!btn;document.body.classList.add('locked')}
+function pushDay(k){
+  if(!fb||!fb.user||!state.days[k])return;
+  fb.F.setDoc(fb.F.doc(fb.db,'users',fb.user.uid,'days',k),JSON.parse(JSON.stringify(state.days[k])))
+    .catch(e=>toast('Could not save to Firebase: '+e.code));
+}
+async function initFirebase(){
+  if(!CFG||!CFG.firebase||!CFG.firebase.apiKey){gate('This site is not configured yet. Set the FIREBASE_* environment variables in Netlify and redeploy.',false);return}
+  gate('Checking sign-in…',false);
+  try{
+    const [{initializeApp},A,F]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]);
+    const app=initializeApp(CFG.firebase);
+    fb={A,F,auth:A.getAuth(app),db:F.getFirestore(app),user:null,unsub:null};
+    A.onAuthStateChanged(fb.auth,u=>{
+      if(fb.unsub){fb.unsub();fb.unsub=null}
+      const allow=CFG.allowedEmails||[];
+      if(u&&allow.length&&!allow.includes((u.email||'').toLowerCase())){
+        gateNote='That Google account does not have access to this tracker.';fb.user=null;A.signOut(fb.auth);return}
+      if(!u){fb.user=null;gate(gateNote||'Sign in to open your tracker.',true);gateNote='';return}
+      fb.user=u;
+      if(state.uid&&state.uid!==u.uid)state={days:{}};   // different account on this browser: start clean
+      state.uid=u.uid;save();
+      $('who').textContent=u.displayName||u.email||'';
+      document.body.classList.remove('locked');view=new Date();render();
+      let first=true;
+      fb.unsub=F.onSnapshot(F.collection(fb.db,'users',u.uid,'days'),snap=>{
+        const cloud={};snap.forEach(d=>cloud[d.id]=d.data());
+        // first load: keep local days the cloud does not have yet, and upload them
+        const upload=first?Object.keys(state.days).filter(k=>!cloud[k]):[];
+        upload.forEach(k=>cloud[k]=state.days[k]);
+        first=false;state.days=cloud;save();render();upload.forEach(pushDay);
+      },e=>toast('Firebase read failed: '+e.code));
+    });
+  }catch(e){fb=null;gate('Firebase could not be loaded. Check your connection and reload.',false)}
+}
+$('gateBtn').onclick=()=>{if(fb)fb.A.signInWithPopup(fb.auth,new fb.A.GoogleAuthProvider()).catch(e=>gate('Sign-in failed: '+e.code,true))};
+$('signOut').onclick=()=>{if(fb)fb.A.signOut(fb.auth)};
+render();setInterval(render,60000);initFirebase();
+</script>
+</body>
+</html>
