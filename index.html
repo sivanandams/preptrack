@@ -132,6 +132,7 @@ footer{color:var(--mute);font-size:12px;margin-top:30px}
 <script src="config.js"></script>
 <script>
 const TOPICS=[
+ {id:'pw',name:'Playwright Automation',sub:'',mins:60,c:'#b8e04a'},
  {id:'websec',name:'Web Security Learning',sub:'PortSwigger Academy / Rana Khalil',mins:60,c:'#e50914'},
  {id:'python',name:'Python Learning',sub:'',mins:60,c:'#f5c518'},
  {id:'k6',name:'k6 Scripting / JavaScript',sub:'',mins:60,c:'#7d64ff'},
@@ -143,11 +144,11 @@ const TOPICS=[
  {id:'jobs',name:'Apply for Jobs',sub:'',mins:60,c:'#00c2c7'},
  {id:'review',name:'Daily Recall',sub:'Flashcards, then recall yesterday and three days ago from memory',mins:20,c:'#bdbdbd',recall:{days:[1,3]}},
  {id:'sat1',wk:1,name:'Weekly Recall: Web Security + Google Cybersecurity',sub:'Blank-page recall, then redo one lab without the solution',mins:60,c:'#e50914',recall:{weeks:[1],ids:['websec','gcyber']}},
- {id:'sat2',wk:1,name:'Weekly Recall: Python + k6 / JavaScript',sub:'Rewrite one script from memory, then compare',mins:60,c:'#f5c518',recall:{weeks:[1],ids:['python','k6']}},
+ {id:'sat2',wk:1,name:'Weekly Recall: Python + k6 / JavaScript + Playwright',sub:'Rewrite one script from memory, then compare',mins:60,c:'#f5c518',recall:{weeks:[1],ids:['python','k6','pw']}},
  {id:'sat3',wk:1,name:'Weekly Recall: Test Manager + AI QA Architect',sub:'Explain each idea aloud as if teaching it',mins:60,c:'#46d369',recall:{weeks:[1],ids:['tm','ai','mock']}},
  {id:'sat4',wk:1,name:'Weekly Recall: Future Proof with AI',sub:'Five takeaways from memory; make flashcards for the gaps',mins:45,c:'#c2185b',recall:{weeks:[1],ids:['hbs']}},
  {id:'sun1',wk:1,name:'Spaced Review: two and four weeks back',sub:'Recall older material before it fades',mins:60,c:'#7d64ff',recall:{weeks:[2,4]}},
- {id:'sun2',wk:1,name:'Mixed Practice',sub:'One security lab, one Python problem, one k6 script — cold, no notes',mins:60,c:'#4285f4'},
+ {id:'sun2',wk:1,name:'Mixed Practice',sub:'One security lab, one Python problem, one k6 script, one Playwright test — cold, no notes',mins:60,c:'#4285f4'},
  {id:'sun3',wk:1,name:'Weak-Spot Mock Interview',sub:'Huru, on the topics that felt shakiest this week',mins:30,c:'#ff4fa3'},
  {id:'sun4',wk:1,name:'Weekly Review + Plan',sub:'What stuck, what did not, what changes next week',mins:30,c:'#00c2c7'}
 ];
@@ -155,7 +156,7 @@ const T=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
 const DAILY=TOPICS.filter(t=>!t.wk),WKND=TOPICS.filter(t=>t.wk),LEARN=DAILY.filter(t=>!t.recall).map(t=>t.id);
 // [from, to, topic id or label] in minutes from midnight
 const PLANS={
- wd:[[360,420,'websec'],[420,435,'Break'],[435,495,'python'],[495,510,'Break'],[510,630,'Unavailable'],[630,690,'k6'],[690,720,'Unavailable'],[720,780,'gcyber'],[780,840,'Lunch'],[840,900,'tm'],[900,915,'Break'],[915,975,'ai'],[975,990,'Break'],[990,1020,'Unavailable'],[1020,1050,'mock'],[1050,1065,'Break'],[1065,1125,'hbs'],[1125,1170,'Dinner'],[1170,1230,'jobs'],[1230,1260,'Break'],[1260,1280,'review']],
+ wd:[[270,285,'Wake up'],[285,345,'pw'],[345,360,'Break'],[360,420,'websec'],[420,435,'Break'],[435,495,'python'],[495,510,'Break'],[510,630,'Unavailable'],[630,690,'k6'],[690,720,'Unavailable'],[720,780,'gcyber'],[780,840,'Lunch'],[840,900,'tm'],[900,915,'Break'],[915,975,'ai'],[975,990,'Break'],[990,1020,'Unavailable'],[1020,1050,'mock'],[1050,1065,'Break'],[1065,1125,'hbs'],[1125,1170,'Dinner'],[1170,1230,'jobs'],[1230,1260,'Break'],[1260,1280,'review']],
  sat:[[360,420,'sat1'],[420,435,'Break'],[435,495,'sat2'],[495,510,'Break'],[510,630,'Unavailable'],[630,690,'sat3'],[690,720,'Unavailable'],[720,765,'sat4']],
  sun:[[360,420,'sun1'],[420,435,'Break'],[435,495,'sun2'],[495,510,'Break'],[510,630,'Unavailable'],[630,660,'sun3'],[660,690,'Break'],[690,720,'Unavailable'],[720,750,'sun4']]
 };
